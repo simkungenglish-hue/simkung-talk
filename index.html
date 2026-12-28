@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>심쿵회화</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#F06A8A">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="심쿵회화">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#FFF8F1;color:#2B3A55;font-family:"Noto Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;-webkit-text-size-adjust:100%}
+#gate{min-height:100dvh;display:grid;place-items:center;padding:24px 16px calc(24px + env(safe-area-inset-bottom))}
+#gate .in{width:100%;max-width:360px;display:grid;gap:16px;text-align:center}
+#gate img{width:104px;height:104px;border-radius:26px;margin:0 auto}
+#gate h1{margin:0;font-size:28px} #gate p{margin:0;font-size:15px;line-height:1.6;color:#5C667E}
+#gate form{display:grid;gap:10px}
+#gate label{font-weight:700;font-size:15px;text-align:left}
+#gate input{width:100%;font:inherit;font-size:18px;padding:14px;border:1.5px solid #D9CFC6;border-radius:12px;background:#fff;color:inherit;text-align:center}
+.skb{font:inherit;font-weight:700;font-size:16px;padding:14px 18px;border:0;border-radius:12px;background:#C93A60;color:#fff;cursor:pointer}
+.skb:disabled{opacity:.6} .skb:focus-visible,#gate input:focus-visible{outline:3px solid #3C78D0;outline-offset:2px}
+#gate .err{color:#B3261E;font-weight:700;min-height:1.6em}
+#inst{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:50;max-width:460px;margin:0 auto;background:#fff;color:#2B3A55;border-radius:16px;box-shadow:0 8px 30px rgba(43,58,85,.28);padding:14px;display:grid;gap:10px}
+#inst[hidden],#gate[hidden]{display:none}
+#inst b{font-size:16px} #inst p{margin:4px 0 0;font-size:14px;line-height:1.6}
+#inst .r{display:flex;gap:8px} #inst .r .skb{flex:1} #inst .no{background:#EFE8E1;color:#2B3A55}
+#gate .in input{margin-bottom:4px}
+#teach{max-width:760px;margin:0 auto;padding:18px 16px calc(40px + env(safe-area-inset-bottom));display:grid;gap:16px}
+#teach[hidden],#bar[hidden]{display:none}
+#teach h1{margin:0;font-size:24px} #teach h2{margin:0 0 10px;font-size:17px}
+#teach .box{background:#fff;border:1px solid #ECE4DD;border-radius:16px;padding:16px}
+#teach .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#teach input{font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid #D9CFC6;border-radius:10px;min-width:0;flex:1 1 130px;background:#fff;color:inherit}
+#teach .skb,#bar .skb{font-size:15px;padding:11px 14px} .soft{background:#EFE8E1!important;color:#2B3A55!important}
+#teach ul{list-style:none;margin:0;padding:0} #teach li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid #ECE4DD}
+#teach li:first-child{border-top:0} #teach li .nm{font-weight:700;flex:1 1 90px} #teach li .pn{font-variant-numeric:tabular-nums;letter-spacing:.08em}
+#teach li small{color:#5C667E;flex:1 1 130px} #teach .msg{min-height:1.5em;margin:8px 0 0;font-weight:700}
+#bar{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:1180px;margin:0 auto;padding:10px 16px 0;font-size:15px;font-weight:700;color:#5C667E}
+</style></head><body>
+<main id="gate" hidden><div class="in">
+  <img src="icon-192.png" alt="">
+  <div><h1>심쿵회화</h1><p>스텔라의 심쿵영어</p></div>
+  <form id="gf"><label for="nm">이름</label>
+    <input id="nm" autocomplete="username" spellcheck="false" required maxlength="30">
+    <label for="pw">비밀번호 숫자 4자리</label>
+    <input id="pw" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" required maxlength="6">
+    <button class="skb" id="go">로그인</button></form>
+  <p class="err" id="err" role="alert"></p>
+  <p>비밀번호는 선생님께 받으세요. 한 번 로그인하면 이 기기에서는 계속 열려 있습니다.</p>
+</div></main>
+<main id="teach" hidden>
+  <div class="row"><h1 style="flex:1">심쿵회화 선생님 화면</h1><button class="skb" id="tView">학습 화면 보기</button><button class="skb soft" id="tOut">로그아웃</button></div>
+  <div class="box"><h2>학생 등록</h2><form class="row" id="tAdd"><input id="aN" placeholder="이름" aria-label="학생 이름" maxlength="30" required><input id="aP" placeholder="숫자 4자리 (비우면 자동)" aria-label="비밀번호 숫자 4자리" inputmode="numeric" maxlength="4"><button class="skb">등록</button></form><p class="msg" id="tMsg" role="status"></p></div>
+  <div class="box"><h2>학생 명단 <span id="tN"></span></h2><ul id="tList"></ul></div>
+</main>
+<div id="bar" hidden><span id="who"></span><button class="skb soft" id="out">로그아웃</button></div>
+<div id="root"></div>
+<div id="inst" hidden><div><b>휴대폰에 앱으로 설치하기</b><p id="how"></p></div>
+  <div class="r"><button class="skb no" id="ino">다음에</button><button class="skb" id="iyes">설치하기</button></div></div>
+<script>
+(() => {
+const CFG = {"dir": "v-fdd8749158/", "packs": 20};
+const FN = 'https://jqjkabyvnmsfapfemynh.supabase.co/functions/v1/talk', PUB = 'sb_publishable_HSjeYDdaAbxLZw2OHBjXVw_68jUk9kd';
+const $id = i => document.getElementById(i);
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch(_) {} return null; };
+async function api(a, body){
+  let r; try { r = await fetch(FN, {method:'POST', headers:{'Content-Type':'application/json', apikey:PUB}, body:JSON.stringify({a, ...body})}); } catch(_) { throw Object.assign(new Error('net'), {status:0}); }
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(j.error || 'server'), {status:r.status});
+  return j;
+}
+/* 푸는 열쇠는 꺼내 볼 수 없는 모양으로 이 기기에만 둔다 */
+function store(mode, fn){ return new Promise((ok, no) => { const r = indexedDB.open('simkung-talk', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('k'); r.onerror = () => no(r.error);
+  r.onsuccess = () => { const t = r.result.transaction('k', mode), q = fn(t.objectStore('k')); t.oncomplete = () => { r.result.close(); ok(q.result); }; t.onerror = () => no(t.error); }; }); }
+const makeKey = raw => crypto.subtle.importKey('raw', b64(raw), 'AES-GCM', false, ['decrypt']);
+async function keep(key){ try { await store('readwrite', s => s.put(key, 'key')); } catch(_) {} }
+async function open1(key, name){
+  const r = await fetch(CFG.dir + name); if (!r.ok) throw new Error('net');
+  const b = new Uint8Array(await r.arrayBuffer());
+  return crypto.subtle.decrypt({name:'AES-GCM', iv:b.slice(0,12)}, key, b.slice(12));
+}
+const urls = new Map(), loading = new Map(); let theKey = null, entered = false;
+/* Practice 하나의 음원 묶음: [개수 1바이트][길이 4바이트씩][음원…] */
+function loadP(p){
+  if (!loading.has(p)) loading.set(p, open1(theKey, 'p' + String(p).padStart(2,'0') + '.bin').then(buf => {
+    const v = new DataView(buf), n = v.getUint8(0); let o = 1 + n * 4;
+    for (let i = 0; i < n; i++){ const len = v.getUint32(1 + i * 4); urls.set(p + '-' + (i + 1), URL.createObjectURL(new Blob([buf.slice(o, o + len)], {type:'audio/mpeg'}))); o += len; }
+  }).catch(e => { loading.delete(p); throw e; }));
+  return loading.get(p);
+}
+window.SK_LOAD = p => loadP(p).catch(() => {});
+window.SK_AUDIO = (p, n) => urls.get(p + '-' + n) || '';
+async function enter(key, user, teacher){
+  const html = new TextDecoder().decode(await open1(key, 'app.bin'));
+  theKey = key; entered = true; window.SK_USER = user;
+  const doc = new DOMParser().parseFromString(html, 'text/html'), code = [...doc.querySelectorAll('script')];
+  code.forEach(s => s.remove());
+  doc.querySelectorAll('style,link[rel=stylesheet]').forEach(e => document.head.appendChild(document.importNode(e, true)));
+  $id('gate').hidden = $id('teach').hidden = true;
+  $id('who').textContent = teacher ? '선생님이 보는 학습 화면' : user;
+  $id('out').textContent = teacher ? '선생님 화면으로' : '로그아웃'; $id('bar').hidden = false;
+  $id('root').replaceChildren(...[...doc.body.childNodes].map(n => document.importNode(n, true)));
+  code.forEach(s => { const e = document.createElement('script'); e.textContent = s.textContent; document.body.appendChild(e); });
+  if (!teacher) setTimeout(offerInstall, 1200);
+  (async () => { for (let p = 1; p <= CFG.packs; p++) await window.SK_LOAD(p); })();   /* 다 받아 두면 인터넷 없이도 된다 */
+}
+/* 로그아웃하거나 명단에서 빠지면 이 기기의 열쇠를 지운다 */
+async function leave(){
+  ls('st-token', null); ls('st-name', null); ls('st-tauth', null);
+  try { await store('readwrite', s => s.delete('key')); } catch(_) {}
+  location.reload();
+}
+const said = e => e.message === 'wait' ? '여러 번 틀려서 잠시 잠겼습니다. 10분 뒤에 다시 해 주세요.'
+  : e.status === 401 ? '이름이나 비밀번호가 맞지 않습니다.' : e.status === 403 ? '선생님 계정이 아닙니다.' : '인터넷 연결을 확인하고 다시 해 주세요.';
+$id('gf').addEventListener('submit', async e => {
+  e.preventDefault(); const name = $id('nm').value.trim(), pin = $id('pw').value.trim();
+  $id('err').textContent = '';
+  if (!/^(\d{4}|\d{6})$/.test(pin)) { $id('err').textContent = '비밀번호는 숫자 4자리입니다.'; return; }
+  $id('go').disabled = true; $id('go').textContent = '확인하는 중…';
+  try {
+    if (pin.length === 6) { setAuth(await api('t_login', {name, pin})); await teachScreen(); }
+    else { const j = await api('join', {name, pin}), k = await makeKey(j.key); await enter(k, j.name); ls('st-token', j.token); ls('st-name', j.name); await keep(k); }
+    $id('pw').value = '';
+  } catch(x) { $id('err').textContent = said(x); }
+  $id('go').disabled = false; $id('go').textContent = '로그인';
+});
+$id('out').onclick = () => { if (tauth) location.reload(); else leave(); };
+
+/* ---- 선생님 ---- */
+let tauth = null; try { tauth = JSON.parse(ls('st-tauth') || 'null'); } catch(_) {}
+function setAuth(j){ tauth = j; ls('st-tauth', JSON.stringify(j)); }
+async function tapi(a, body){
+  if (tauth.exp * 1000 < Date.now() + 60000) setAuth(await api('t_refresh', {refresh:tauth.refresh}));
+  return api(a, {jwt:tauth.jwt, ...body});
+}
+let tkey = null;
+async function teachScreen(){
+  const j = await tapi('t_list'); tkey = await makeKey(j.key);
+  $id('gate').hidden = true; $id('teach').hidden = false; $id('tN').textContent = j.students.length + '명';
+  $id('tList').replaceChildren(...j.students.map(s => {
+    const li = document.createElement('li'), add = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; e.textContent = x; li.append(e); return e; };
+    add('span', 'nm', s.name); add('span', 'pn', s.pin);
+    add('small', '', s.last_seen ? '마지막 접속 ' + new Date(s.last_seen).toLocaleDateString('ko-KR') : '아직 접속 전');
+    const p = add('button', 'skb soft', '비번 바꾸기'), d = add('button', 'skb soft', '지우기');
+    p.onclick = () => {
+      const i = document.createElement('input'), ok = document.createElement('button'); i.placeholder = '새 숫자 4자리 (비우면 자동)'; i.setAttribute('aria-label', s.name + ' 새 비밀번호'); i.inputMode = 'numeric'; i.maxLength = 4;
+      ok.className = 'skb'; ok.textContent = '저장'; p.replaceWith(i, ok); i.focus();
+      ok.onclick = () => act(async () => { const r = await tapi('t_pin', {id:s.id, pin:i.value.trim()}); return `${s.name} 학생의 새 비밀번호는 ${r.pin}입니다.`; });
+    };
+    d.onclick = () => { if (!d.dataset.arm) { d.dataset.arm = 1; d.textContent = '정말 지우기'; setTimeout(() => { delete d.dataset.arm; d.textContent = '지우기'; }, 4000); return; }
+      act(async () => { await tapi('t_remove', {id:s.id}); return s.name + ' 학생을 지웠습니다.'; }); };
+    return li;
+  }));
+  if (!j.students.length) { const li = document.createElement('li'); li.textContent = '아직 등록한 학생이 없습니다. 위에서 이름을 넣고 등록해 주세요.'; $id('tList').append(li); }
+}
+async function act(fn){
+  const m = $id('tMsg'); m.textContent = '저장하는 중…';
+  try { const t = await fn(); await teachScreen(); m.textContent = t; }
+  catch(x) { m.textContent = {dup:'같은 이름이 이미 있습니다. 이름 뒤에 숫자나 글자를 붙여 주세요.', pin:'비밀번호는 숫자 4자리로 넣어 주세요.', name:'이름을 다시 확인해 주세요.'}[x.message] || '저장하지 못했습니다. 다시 해 주세요.'; }
+}
+$id('tAdd').addEventListener('submit', e => { e.preventDefault(); act(async () => { const r = await tapi('t_add', {name:$id('aN').value, pin:$id('aP').value}); $id('tAdd').reset(); return `${r.name} 학생을 등록했습니다. 비밀번호는 ${r.pin}입니다.`; }); });
+$id('tOut').onclick = leave;
+$id('tView').onclick = () => enter(tkey, '선생님', true);
+
+/* ---- 설치 안내 ---- */
+let ev = null; const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const kakao = /KAKAOTALK|NAVER\(/i.test(navigator.userAgent);
+const alone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); ev = e; offerInstall(); });
+addEventListener('appinstalled', () => { $id('inst').hidden = true; });
+let later = false; try { later = sessionStorage.getItem('sk-later') === '1'; } catch(_) {}
+function offerInstall(){
+  if (alone() || later || !entered || tauth) return;
+  $id('how').textContent = ev ? '바탕화면에 심쿵회화 그림이 생기고, 인터넷이 없어도 열립니다.'
+    : kakao ? '지금은 카톡·네이버 안에서 열려 있습니다. 메뉴에서 「다른 브라우저로 열기」를 누른 뒤 설치해 주세요.'
+    : ios ? '사파리의 공유 단추를 누르고 「홈 화면에 추가」를 고르세요.'
+    : '브라우저 오른쪽 위 메뉴(⋮)에서 「앱 설치」나 「홈 화면에 추가」를 고르세요.';
+  $id('iyes').hidden = !ev; $id('inst').hidden = false;
+}
+$id('iyes').onclick = async () => { if (!ev) return; ev.prompt(); await ev.userChoice; ev = null; $id('inst').hidden = true; };
+$id('ino').onclick = () => { later = true; try { sessionStorage.setItem('sk-later','1'); } catch(_) {} $id('inst').hidden = true; };
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+/* ---- 시작 ---- */
+(async () => {
+  if (tauth) {
+    try { await teachScreen(); return; }
+    catch(x) { if (x.status === 401 || x.status === 403) { tauth = null; ls('st-tauth', null); } else $id('err').textContent = said(x); }
+  }
+  const token = ls('st-token'), name = ls('st-name');
+  if (!tauth && token && name) {
+    let k = null, open = false; try { k = await store('readonly', s => s.get('key')); } catch(_) {}
+    if (k) { try { await enter(k, name); open = true; } catch(_) {} }   /* 바로 열고, 명단에 있는지는 뒤에서 확인한다 */
+    try { const j = await api('me', {token}); if (!open) { const n = await makeKey(j.key); await enter(n, j.name); await keep(n); } return; }
+    catch(x) { if (x.status === 401) return leave(); if (open) return; $id('err').textContent = said(x); }
+  }
+  $id('gate').hidden = false;
+})();
+})();
+</script></body></html>
