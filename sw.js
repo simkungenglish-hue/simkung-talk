@@ -1,5 +1,5 @@
 // 심쿵회화: 화면은 새 것을 먼저, 인터넷이 없으면 저장해 둔 화면으로 연다.
-const CACHE = "simkung-talk-7dc5a4d8";
+const CACHE = "simkung-talk-9237e55d";
 const SHELL = ["./", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL))); self.skipWaiting(); });
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("simkung-talk-") && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
