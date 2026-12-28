@@ -3,7 +3,7 @@
  "short_name": "심쿵회화",
  "description": "스텔라의 심쿵영어 심쿵회화",
  "lang": "ko",
- "id": "./",
+ "id": "/simkung-talk/",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
