@@ -35,6 +35,13 @@ body{margin:0;background:#FFF8F1;color:#2B3A55;font-family:"Noto Sans KR",system
 #teach ul{list-style:none;margin:0;padding:0} #teach li{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0;border-top:1px solid #ECE4DD}
 #teach li:first-child{border-top:0} #teach li .nm{font-weight:700;flex:1 1 90px} #teach li .pn{font-variant-numeric:tabular-nums;letter-spacing:.08em}
 #teach li small{color:#5C667E;flex:1 1 130px} #teach li .rn{order:9;flex:1 1 100%} #teach .msg{min-height:1.5em;margin:8px 0 0;font-weight:700}
+.rt{border:1.5px solid #D9CFC6;border-radius:99px;background:#fff;color:inherit;font:inherit;font-size:14px;font-weight:700;padding:7px 12px;cursor:pointer}
+.rt.submitted{background:#3C78D0;border-color:#3C78D0;color:#fff} .rt.pass{border-color:#23876A;color:#1B6B54} .rt.retry{border-color:#C93A60;color:#A82C4E}
+#teach .rts{order:8;flex:1 1 100%;display:flex;gap:6px;flex-wrap:wrap}
+#play{border:0;border-radius:18px;padding:18px;width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 40px);color:#2B3A55;font:inherit}
+#play::backdrop{background:rgba(43,58,85,.5)} #play h2{margin:0 0 4px;font-size:20px} #play p{margin:0 0 10px;font-size:14px;color:#5C667E}
+#play ol{margin:0;padding:0;list-style:none} #play li{padding:9px 0;border-top:1px solid #ECE4DD;font-weight:700} #play audio{display:block;width:100%;height:38px;margin-top:6px}
+#play input{width:100%;font:inherit;padding:11px 12px;border:1.5px solid #D9CFC6;border-radius:10px;margin:12px 0} #play .r{display:flex;gap:8px;position:sticky;bottom:-18px;margin:0 -18px -18px;padding:10px 18px 14px;background:#fff;border-top:1px solid #ECE4DD} #play .r .skb{flex:1;font-size:15px;padding:12px 10px}
 #bar{display:flex;justify-content:space-between;align-items:center;gap:10px;max-width:1180px;margin:0 auto;padding:10px 16px 0;font-size:15px;font-weight:700;color:#5C667E}
 </style></head><body>
 <main id="gate" hidden><div class="in">
@@ -53,13 +60,14 @@ body{margin:0;background:#FFF8F1;color:#2B3A55;font-family:"Noto Sans KR",system
   <div class="box"><h2>학생 등록</h2><form class="row" id="tAdd"><input id="aN" placeholder="이름" aria-label="학생 이름" maxlength="30" required><input id="aP" placeholder="숫자 4자리 (비우면 자동)" aria-label="비밀번호 숫자 4자리" inputmode="numeric" maxlength="4"><button class="skb">등록</button></form><p class="msg" id="tMsg" role="status"></p></div>
   <div class="box"><h2>학생 명단 <span id="tN"></span></h2><ul id="tList"></ul></div>
 </main>
+<dialog id="play"></dialog>
 <div id="bar" hidden><span id="who"></span><button class="skb soft" id="out">로그아웃</button></div>
 <div id="root"></div>
 <div id="inst" hidden><div><b>휴대폰에 앱으로 설치하기</b><p id="how"></p></div>
   <div class="r"><button class="skb no" id="ino">다음에</button><button class="skb" id="iyes">설치하기</button></div></div>
 <script>
 (() => {
-const CFG = {"dir": "v-2a565d2b69/", "packs": 43};
+const CFG = {"dir": "v-dddcb4105c/", "packs": 43, "steps": {"1": "01-8cb57cbb1d.bin", "2": "02-7c7ad14da8.bin", "3": "03-bcdb6926b7.bin", "4": "04-e9d795a9f4.bin", "5": "05-f09c7417b8.bin", "6": "06-11420377af.bin", "7": "07-73a273732b.bin", "8": "08-099cd2e9fe.bin", "9": "09-301f909d39.bin", "10": "10-48f22db758.bin", "11": "11-5faf08cdb9.bin", "12": "12-571b5c9d38.bin", "13": "13-f8e3bddcef.bin", "14": "14-e9970a0821.bin", "15": "15-d6a4ecaccc.bin", "16": "16-71517b074e.bin", "17": "17-db9a95b2f3.bin", "18": "18-622290eb9e.bin", "19": "19-53e48d4206.bin", "20": "20-f251906c21.bin", "21": "21-967ee6eb87.bin", "22": "22-985d4a216c.bin", "23": "23-38d6a8eb78.bin", "24": "24-5b97cd3f60.bin", "25": "25-103bad5542.bin", "26": "26-186b997792.bin", "27": "27-39db457d2f.bin", "28": "28-dfcd323450.bin", "29": "29-8b5c03b3c4.bin", "30": "30-2e08e90774.bin", "31": "31-d4b5457f88.bin", "32": "32-1231835640.bin", "33": "33-eebc2e7056.bin", "34": "34-e22940bfaf.bin", "35": "35-f98e083b47.bin", "36": "36-83455219a6.bin", "37": "37-5359dbc825.bin", "38": "38-2f72b04e95.bin", "39": "39-617fec77c5.bin", "40": "40-c20dfec937.bin", "41": "41-2acb160cdc.bin", "42": "42-c22e87b3d9.bin", "43": "43-5228fb1328.bin"}};
 const FN = 'https://jqjkabyvnmsfapfemynh.supabase.co/functions/v1/talk', PUB = 'sb_publishable_HSjeYDdaAbxLZw2OHBjXVw_68jUk9kd';
 const PACK = 'sktalk-pack-' + CFG.dir;
 try { caches.keys().then(ks => ks.filter(k => k.startsWith('sktalk-pack-') && k !== PACK).forEach(k => caches.delete(k))).catch(() => {}); } catch(_) {}
@@ -78,10 +86,10 @@ function store(mode, fn){ return new Promise((ok, no) => { const r = indexedDB.o
   r.onsuccess = () => { const t = r.result.transaction('k', mode), q = fn(t.objectStore('k')); t.oncomplete = () => { r.result.close(); ok(q.result); }; t.onerror = () => no(t.error); }; }); }
 const makeKey = raw => crypto.subtle.importKey('raw', b64(raw), 'AES-GCM', false, ['decrypt']);
 async function keep(key){ try { await store('readwrite', s => s.put(key, 'key')); } catch(_) {} }
-async function open1(key, name){
+async function open1(key, name, dir = CFG.dir, cache = PACK){
   /* 묶음은 첫 접속부터 이 기기에 저장해 두고, 다음부터는 저장한 것을 쓴다 */
-  let box = null, r = null; try { box = await caches.open(PACK); r = await box.match(CFG.dir + name); } catch(_) {}
-  if (!r) { r = await fetch(CFG.dir + name); if (!r.ok) throw new Error('net'); try { if (box) await box.put(CFG.dir + name, r.clone()); } catch(_) {} }
+  let box = null, r = null; try { box = await caches.open(cache); r = await box.match(dir + name); } catch(_) {}
+  if (!r) { r = await fetch(dir + name); if (!r.ok) throw new Error('net'); try { if (box) await box.put(dir + name, r.clone()); } catch(_) {} }
   const b = new Uint8Array(await r.arrayBuffer());
   return crypto.subtle.decrypt({name:'AES-GCM', iv:b.slice(0,12)}, key, b.slice(12));
 }
@@ -95,10 +103,31 @@ function loadP(p){
   return loading.get(p);
 }
 window.SK_LOAD = p => loadP(p).catch(() => {});
+/* 「차례대로」 소리 묶음: [머리글 길이 4바이트][머리글 {이름:길이}][음원…]. 그 과를 시작할 때 받는다 */
+const STEPS_CACHE = 'sktalk-steps', step1 = new Map();
+window.SK_LOADS = p => { const f = CFG.steps[p]; if (!f) return Promise.resolve();
+  if (!step1.has(p)) step1.set(p, open1(theKey, f, 's/', STEPS_CACHE).then(buf => {
+    const h = new DataView(buf).getUint32(0); let o = 4 + h;
+    for (const [k, len] of Object.entries(JSON.parse(new TextDecoder().decode(buf.slice(4, o))))){ urls.set(p + '-' + k, URL.createObjectURL(new Blob([buf.slice(o, o + len)], {type:'audio/mpeg'}))); o += len; }
+  }).catch(e => { step1.delete(p); throw e; }));
+  return step1.get(p); };
+window.SK_STEP = (p, n, k) => urls.get(p + '-' + n + '-' + k) || '';
+const setTests = l => { window.SK_TESTS = Object.fromEntries((l || []).map(t => [t.p, t])); dispatchEvent(new Event('sk-tests')); };
+/* 문장마다 녹음 하나씩 올리고 한 번에 낸다 */
+async function sendRecs(p, blobs){
+  const token = ls('st-token');
+  const paths = await Promise.all(blobs.map(async (b, i) => {
+    const u = await api('recurl', {token, p, n:i + 1, ext:b.type.includes('mp4') ? 'mp4' : 'webm'});
+    const r = await fetch(u.url, {method:'PUT', headers:{'Content-Type':b.type || 'audio/webm'}, body:b}); if (!r.ok) throw new Error('put');
+    return u.path; }));
+  await api('submit', {token, p, paths});
+  window.SK_TESTS = {...window.SK_TESTS, [p]:{p, status:'submitted', note:''}};
+}
 window.SK_AUDIO = (p, n) => urls.get(p + '-' + n) || '';
 async function enter(key, user, teacher){
   const html = new TextDecoder().decode(await open1(key, 'app.bin'));
-  theKey = key; entered = true; window.SK_USER = user;
+  theKey = key; entered = true; window.SK_USER = user; window.SK_TEACHER = !!teacher;
+  if (!teacher) window.SK_SEND = sendRecs;
   if (!teacher) window.SK_SAVE = run => api('run', {token:ls('st-token'), run});   /* 문제은행 점수를 선생님 화면으로 */
   const doc = new DOMParser().parseFromString(html, 'text/html'), code = [...doc.querySelectorAll('script')];
   code.forEach(s => s.remove());
@@ -127,7 +156,7 @@ $id('gf').addEventListener('submit', async e => {
   $id('go').disabled = true; $id('go').textContent = '확인하는 중…';
   try {
     if (owner) { setAuth(await api('t_login', {name, pin})); await teachScreen(); }
-    else { const j = await api('join', {name, pin}), k = await makeKey(j.key); await enter(k, j.name); ls('st-token', j.token); ls('st-name', j.name); await keep(k); }
+    else { const j = await api('join', {name, pin}), k = await makeKey(j.key); ls('st-token', j.token); setTests(j.tests); await enter(k, j.name); ls('st-name', j.name); await keep(k); }
     $id('pw').value = '';
   } catch(x) { $id('err').textContent = said(x) + (x.status === 401 && !owner ? ' 등록된 학생만 들어올 수 있어요.' : ''); }
   $id('go').disabled = false; $id('go').textContent = '로그인';
@@ -151,6 +180,9 @@ async function teachScreen(){
     add('small', '', s.last_seen ? '마지막 접속 ' + new Date(s.last_seen).toLocaleDateString('ko-KR') : '아직 접속 전');
     const runs = (j.runs || []).filter(r => r.student_id === s.id).slice(0, 3);
     if (runs.length) add('small', 'rn', '🎲 ' + runs.map(r => `${new Date(r.t).toLocaleDateString('ko-KR', {month:'numeric', day:'numeric'})} P${r.u[0]}${r.u.length > 1 ? ' 외 ' + (r.u.length - 1) : ''} ${({lo:'하', mid:'중', hi:'상'})[r.lv]} ${Math.round(r.ok / r.n * 100)}점`).join(' · '));
+    const ts = (j.tests || []).filter(t => t.student_id === s.id).sort((x, y) => (y.status === 'submitted') - (x.status === 'submitted'));
+    if (ts.length) { const w = add('div', 'rts', ''); ts.forEach(t => { const b = document.createElement('button'); b.className = 'rt ' + t.status;
+      b.textContent = `P${t.p} ` + {submitted:'🎧 들어 보기', pass:'✓ 통과', retry:'다시 녹음'}[t.status]; b.onclick = () => openTest(s, t); w.append(b); }); }
     const p = add('button', 'skb soft', '비번 바꾸기'), d = add('button', 'skb soft', '지우기');
     p.onclick = () => {
       const i = document.createElement('input'), ok = document.createElement('button'); i.placeholder = '새 숫자 4자리 (비우면 자동)'; i.setAttribute('aria-label', s.name + ' 새 비밀번호'); i.inputMode = 'numeric'; i.maxLength = 4;
@@ -163,6 +195,23 @@ async function teachScreen(){
   }));
   if (!j.students.length) { const li = document.createElement('li'); li.textContent = '아직 등록한 학생이 없습니다. 위에서 이름을 넣고 등록해 주세요.'; $id('tList').append(li); }
 }
+/* 학생이 낸 녹음 듣고 통과·다시 녹음 정하기 */
+async function openTest(s, t){
+  const d = $id('play'), el = (tag, c, x) => { const e = document.createElement(tag); if (c) e.className = c; if (x) e.textContent = x; return e; };
+  d.replaceChildren(el('p', '', '녹음을 불러오는 중…')); d.showModal();
+  try {
+    const [r, txt] = await Promise.all([tapi('t_play', {id:s.id, p:t.p}), open1(tkey, 't.bin')]), T = JSON.parse(new TextDecoder().decode(txt))[t.p];
+    const ol = el('ol'), note = el('input'), row = el('div', 'r'), msg = el('p');
+    r.urls.forEach((u, i) => { const li = el('li', '', `${i + 1}. ${T[i]}`), a = el('audio'); a.controls = true; a.preload = 'none'; a.src = u;
+      a.onplay = () => d.querySelectorAll('audio').forEach(x => { if (x !== a) x.pause(); }); li.append(a); ol.append(li); });
+    note.placeholder = '학생에게 남길 말 (안 써도 돼요)'; note.setAttribute('aria-label', '학생에게 남길 말'); note.maxLength = 200; note.value = t.note || '';
+    [['pass','통과','skb'],['retry','다시 녹음','skb soft'],['','닫기','skb soft']].forEach(([st, x, c]) => { const b = el('button', c, x); b.onclick = async () => {
+      if (!st) return d.close();
+      b.disabled = true; try { await tapi('t_mark', {id:s.id, p:t.p, status:st, note:note.value}); d.close(); await teachScreen(); $id('tMsg').textContent = `${s.name} 학생 P${t.p}: 「${x}」 저장했습니다.`; } catch(_) { b.disabled = false; msg.textContent = '저장하지 못했습니다. 다시 눌러 주세요.'; } }; row.append(b); });
+    d.replaceChildren(el('h2', '', `${s.name} · Practice ${t.p}`), el('p', '', new Date(t.submitted_at).toLocaleString('ko-KR', {month:'long', day:'numeric', hour:'numeric', minute:'2-digit'}) + '에 보냄'), ol, note, msg, row); d.scrollTop = 0;
+  } catch(_) { const b = el('button', 'skb', '닫기'); b.onclick = () => d.close(); d.replaceChildren(el('p', '', '녹음을 불러오지 못했습니다. 인터넷을 확인하고 다시 해 주세요.'), b); }
+}
+$id('play').addEventListener('close', () => $id('play').replaceChildren());
 async function act(fn){
   const m = $id('tMsg'); m.textContent = '저장하는 중…';
   try { const t = await fn(); await teachScreen(); m.textContent = t; }
@@ -202,7 +251,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
   if (!tauth && token && name) {
     let k = null, open = false; try { k = await store('readonly', s => s.get('key')); } catch(_) {}
     if (k) { try { await enter(k, name); open = true; } catch(_) {} }   /* 바로 열고, 명단에 있는지는 뒤에서 확인한다 */
-    try { const j = await api('me', {token}); if (!open) { const n = await makeKey(j.key); await enter(n, j.name); await keep(n); } return; }
+    try { const j = await api('me', {token}); setTests(j.tests); if (!open) { const n = await makeKey(j.key); await enter(n, j.name); await keep(n); } return; }
     catch(x) { if (x.status === 401) return leave(); if (open) return; $id('err').textContent = said(x); }
   }
   $id('gate').hidden = false;
