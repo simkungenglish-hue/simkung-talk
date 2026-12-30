@@ -42,8 +42,8 @@ body{margin:0;background:#FFF8F1;color:#2B3A55;font-family:"Noto Sans KR",system
   <div><h1>심쿵회화</h1><p>스텔라의 심쿵영어</p></div>
   <form id="gf"><label for="nm">이름</label>
     <input id="nm" autocomplete="username" spellcheck="false" required maxlength="30">
-    <label for="pw">비밀번호 (학생 4자리 · 선생님 6자리)</label>
-    <input id="pw" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" required maxlength="6">
+    <label for="pw">비밀번호 (숫자 4자리)</label>
+    <input id="pw" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="current-password" required maxlength="4">
     <button class="skb" id="go">로그인</button></form>
   <p class="err" id="err" role="alert"></p>
   <p>비밀번호는 선생님께 받으세요. 한 번 로그인하면 이 기기에서는 계속 열려 있습니다.</p>
@@ -122,13 +122,14 @@ const said = e => e.message === 'wait' ? '여러 번 틀려서 잠시 잠겼습�
 $id('gf').addEventListener('submit', async e => {
   e.preventDefault(); const name = $id('nm').value.trim(), pin = $id('pw').value.trim();
   $id('err').textContent = '';
-  if (!/^(\d{4}|\d{6})$/.test(pin)) { $id('err').textContent = '비밀번호는 학생 숫자 4자리, 선생님 숫자 6자리입니다.'; return; }
+  const owner = /^\s*스텔라(\s*원장님)?\s*$/.test(name);
+  if (!/^\d{4}$/.test(pin)) { $id('err').textContent = '비밀번호는 숫자 4자리입니다.'; return; }
   $id('go').disabled = true; $id('go').textContent = '확인하는 중…';
   try {
-    if (pin.length === 6) { setAuth(await api('t_login', {name, pin})); await teachScreen(); }
+    if (owner) { setAuth(await api('t_login', {name, pin})); await teachScreen(); }
     else { const j = await api('join', {name, pin}), k = await makeKey(j.key); await enter(k, j.name); ls('st-token', j.token); ls('st-name', j.name); await keep(k); }
     $id('pw').value = '';
-  } catch(x) { $id('err').textContent = said(x) + (x.status === 401 && pin.length === 4 ? ' 등록된 학생만 들어올 수 있어요. 선생님은 숫자 6자리로 로그인하세요.' : ''); }
+  } catch(x) { $id('err').textContent = said(x) + (x.status === 401 && !owner ? ' 등록된 학생만 들어올 수 있어요.' : ''); }
   $id('go').disabled = false; $id('go').textContent = '로그인';
 });
 $id('out').onclick = () => { if (tauth) location.reload(); else leave(); };
